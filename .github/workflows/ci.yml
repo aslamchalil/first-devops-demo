@@ -1,0 +1,30 @@
+name: CI Pipeline
+
+# Trigger: run on pushes and pull request to main
+
+on:
+  push:
+    branches: [main, feature/improve-greeting]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest  # Latest VM from GitHub
+    steps:
+      - name: Checkout code   # Download the repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python   # Download the repo
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Show python version
+        run: python --version
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run tests    # Failure here turns the pipeline red
+        run: pytest -v
