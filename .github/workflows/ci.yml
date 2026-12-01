@@ -28,3 +28,29 @@ jobs:
 
       - name: Run tests    # Failure here turns the pipeline red
         run: pytest -v
+# This is  takes your merged clde , build a docker image from it 
+  build-and-push:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+        contents: read
+        packages: write
+    steps:
+        - uses: actions/checkout@4
+        # Built-in token: no password to store 
+        - name: Login to GHCR
+          uses: docker/login-action@3
+          with: 
+            registry: ghcr.io
+            username: ${{ github.actor }}
+            password: ${{ secrets.GITHUB_TOKEN }}
+
+        - name: Build and push Docker image
+          uses: docker/build-push-action@v5
+          with:
+            context: .
+            push: true
+            # Tag the image with the GitHub repository name and the latest tag
+            # Image names must be lowercase.
+            tags: ghcr.io/aslamchalil/first-devops-demo:${{ github.sha }}
