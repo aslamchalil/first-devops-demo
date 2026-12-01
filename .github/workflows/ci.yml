@@ -37,7 +37,8 @@ jobs:
             contents: read
             packages: write
         steps:
-            - uses: actions/checkout@4
+            - name: Checkout code
+              uses: actions/checkout@4
             # Built-in token: no password to store
             - name: Login to GHCR
               uses: docker/login-action@3
