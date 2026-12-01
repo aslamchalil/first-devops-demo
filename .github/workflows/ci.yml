@@ -38,10 +38,10 @@ jobs:
             packages: write
         steps:
             - name: Checkout code
-              uses: actions/checkout@4
+              uses: actions/checkout@v4
             # Built-in token: no password to store
             - name: Login to GHCR
-              uses: docker/login-action@3
+              uses: docker/login-action@v3
               with:
                   registry: ghcr.io
                   username: ${{ github.actor }}
