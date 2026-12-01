@@ -3,54 +3,54 @@ name: CI Pipeline
 # Trigger: run on pushes and pull request to main
 
 on:
-  push:
-    branches: [main, feature/improve-greeting]
-  pull_request:
-    branches: [main]
+    push:
+        branches: [main, feature/improve-greeting]
+    pull_request:
+        branches: [main]
 
 jobs:
-  test:
-    runs-on: ubuntu-latest  # Latest VM from GitHub
-    steps:
-      - name: Checkout code   # Download the repo
-        uses: actions/checkout@v4
+    test:
+        runs-on: ubuntu-latest # Latest VM from GitHub
+        steps:
+            - name: Checkout code # Download the repo
+              uses: actions/checkout@v4
 
-      - name: Set up Python   # Download the repo
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+            - name: Set up Python # Download the repo
+              uses: actions/setup-python@v5
+              with:
+                  python-version: "3.12"
 
-      - name: Show python version
-        run: python --version
+            - name: Show python version
+              run: python --version
 
-      - name: Install dependencies
-        run: pip install -r requirements.txt
+            - name: Install dependencies
+              run: pip install -r requirements.txt
 
-      - name: Run tests    # Failure here turns the pipeline red
-        run: pytest -v
-# This is  takes your merged clde , build a docker image from it 
-  build-and-push:
-    needs: test
-    if: github.event_name == 'push' || github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    permissions:
-        contents: read
-        packages: write
-    steps:
-        - uses: actions/checkout@4
-        # Built-in token: no password to store 
-        - name: Login to GHCR
-          uses: docker/login-action@3
-          with: 
-            registry: ghcr.io
-            username: ${{ github.actor }}
-            password: ${{ secrets.GITHUB_TOKEN }}
+            - name: Run tests # Failure here turns the pipeline red
+              run: pytest -v
+    # This is  takes your merged clde , build a docker image from it
+    build-and-push:
+        needs: test
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            packages: write
+        steps:
+            - uses: actions/checkout@4
+            # Built-in token: no password to store
+            - name: Login to GHCR
+              uses: docker/login-action@3
+              with:
+                  registry: ghcr.io
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
 
-        - name: Build and push Docker image
-          uses: docker/build-push-action@v5
-          with:
-            context: .
-            push: true
-            # Tag the image with the GitHub repository name and the latest tag
-            # Image names must be lowercase.
-            tags: ghcr.io/aslamchalil/first-devops-demo:${{ github.sha }}
+            - name: Build and push Docker image
+              uses: docker/build-push-action@v5
+              with:
+                  context: .
+                  push: true
+                  # Tag the image with the GitHub repository name and the latest tag
+                  # Image names must be lowercase.
+                  tags: ghcr.io/aslamchalil/first-devops-demo:${{ github.sha }}
